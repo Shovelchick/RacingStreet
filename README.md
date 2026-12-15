@@ -1,304 +1,79 @@
-<!--
-  README.md template for source code repositories.
--->
+# Racing Street
 
-<!-- [PROJECT WARNING] =========================================================
-* Project warning
----------------------------------------------------------------------------- -->
-
-> [!WARNING]
-> This is a warning everyone should see, or remove this section entirely.
-
-<!--
-This divider separates the this section from the rest of the README. If you are
-not using the this section, comment this divider out.
---->
-***
-
-<!-- ===================================================== [PROJECT WARNING] -->
-
-<!-- [PROJECT INTRO] ===========================================================
-* Project logo
-  There are references for both a "light" and "dark" images. The dark image
-  should have a background of HEX #0d1117, to match the dark mode of GitHub.
-  The light image is the fallback.
-* Project title
-  Optional, depending on whether the project title is already clear from logo.
-* Project catchphrase!
-  Optional, if having a catchphrase fits the project.
-* Project badges
----------------------------------------------------------------------------- -->
-
-<div align="center">
-
-  <img src=".github/logo/RepositoryTemplate-672x440.png" alt="Repository Template">
-
-  <h1>Source Code Repository README.md Template</h1>
-
-  ![RELEASE](https://img.shields.io/badge/Release\/Version-YY.MM.0.0-teal)&nbsp;
-  ![STAGE](https://img.shields.io/badge/ALPHA/BETA-red)&nbsp; <!-- Alpha = Red, Beta = Yellow, Stable = Green -->
-  ![LICENSE](https://img.shields.io/badge/License-Apache-blue)&nbsp;
-  ![Build](https://img.shields.io/badge/Build-Passing-brightgreen)
-  ![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20MacOS%20%7C%20Linux-lightgrey)&nbsp;
-
-  <h3>Catchrphrase goes here!</h3>
-
-</div>
-
-***
-
-<!-- ======================================================= [PROJECT INTRO] -->
-
-<!-- [PROJECT DETAIL] ==========================================================
-* Project screenshot
-  There are references for both a "light" and "dark" images. The dark image
-  should have a background of HEX #0d1117, to match the dark mode of GitHub.
-  The light image is the fallback.
----------------------------------------------------------------------------- -->
-
-<div align="center">
-
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/repository/readme/screenshot01-dark.jpg">
-    <source media="(prefers-color-scheme: light)" srcset=".github/repository/readme/screenshot01-light.jpg">
-    <img alt="Fallback image description" src=".github/repository/readme/screenshot01-light.jpg">
-  </picture>
-  <h6>The Screenshot</h6>
-
-</div>
+Racing Street is an original arcade racing game set in Providence, Rhode Island. Race against the clock through pseudo-3D streets, hit checkpoints to earn more time, and shoot your way past hostile traffic and road hazards.
 
-<!--
-This divider separates the this section from the rest of the README. If you are
-not using the this section, comment this divider out.
---->
-***
-
-<!-- [HORIZONTAL MENU] =========================================================
-* Horizontal menu (top)
-  Contains components that aren't in/don't belong in the table of contents.
----------------------------------------------------------------------------- -->
-
-<h6 align="center">
-
-  [WEBSITE](URL)&nbsp;&bull;&nbsp;[DEMO](URL)&nbsp;&bull;&nbsp;[MANUAL](docs/man/README.md)&nbsp;&bull;&nbsp;[CHANGELOG](docs/CHANGELOG.md)&nbsp;&bull;&nbsp;[ROADMAP](docs/ROADMAP.md)&nbsp;&bull;&nbsp;[KNOWN ISSUES](docs/KNOWN-ISSUES.md)
+**Version 0.0.1** — an early prototype. It builds and starts, but it has not been play-tested yet, so expect rough edges.
 
-</h6>
+## Features
 
-<!--
-This divider separates the this section from the rest of the README. If you are
-not using the this section, comment this divider out.
---->
-***
+- **Pseudo-3D road rendering** in the spirit of classic arcade racers, with curves and hills.
+- **Checkpoint time pressure.** Reach each checkpoint before the timer runs out.
+- **Road Blasters-style combat.** Shoot interceptors, and watch for mines and turrets.
+- **Four stages built from real Providence streets**, generated from OpenStreetMap data:
+  - Downcity Sprint
+  - College Hill Climb
+  - Federal Hill Run
+  - Interstate Dash
+- **Procedural art and audio.** All graphics and sound are generated in code; the game ships no image or audio assets.
 
-<!-- ===================================================== [HORIZONTAL MENU] -->
+Out Run and Road Blasters are mechanical inspiration only. Racing Street uses none of their art, audio, code or names.
 
-<!-- [TABLE OF CONTENTS] =======================================================
-* The Table of Contents
-  The Table of Contents contains components that aren't in/don't belong in the
-  horizontal menu.
----------------------------------------------------------------------------- -->
+## Requirements
 
-| CONTENTS                                    |
-|---------------------------------------------|
-| [About %ProjectName%](#about-%ProjectName%) |
-| [How it works](#how-it-works)               |
-| [Getting started](#getting-started)         |
-| [Installing](#installing)                   |
-| [Usage](#usage)                             |
-| [Acknowledgements](#acknowledgements)       |
-| [Related projects](#related-projects)       |
-| [License](#license)                         |
+- [.NET 11 SDK](https://dotnet.microsoft.com/download) (the project targets `net11.0` with C# 15)
+- A desktop OS supported by MonoGame DesktopGL (OpenGL). Development so far has been on Windows 11; other platforms are untested.
+- Internet access only when regenerating stage data (see below).
 
-<!--
-This divider separates the this section from the rest of the README. If you are
-not using the this section, comment this divider out.
---->
-***
+## Build and run
 
-<!-- =================================================== [TABLE OF CONTENTS] -->
+From the repository root:
 
-<!-- [PROJECT MESSAGE] =========================================================
-* Project message
-  Use for time-sensitive notices, deprecation warnings, or anything critical
-  that every visitor should see. Remove this section if not needed.
-============================================================================ -->
+```powershell
+dotnet build src/RacingStreet.slnx
+```
 
-> [!IMPORTANT]
-> Replace this with a message everyone should see, or remove this section entirely.
+```powershell
+dotnet run --project src/RacingStreet
+```
 
-<!--
-This divider separates the this section from the rest of the README. If you are
-not using the this section, comment this divider out.
---->
-***
+The game uses MonoGame 3.8 (DesktopGL), restored through NuGet.
 
-<!-- ===================================================== [PROJECT MESSAGE] -->
+## Controls
 
-<!-- [ABOUT] ===================================================================
-* About %ProjectName%
-  Describes the project in a few sentences
-* Features
-  List of project features
-* What's new
-  A summary of what's new in the latest release
----------------------------------------------------------------------------- -->
+| Action | Keyboard | Gamepad |
+| --- | --- | --- |
+| Accelerate | W or Up | A or right trigger |
+| Brake | S or Down | B or left trigger |
+| Steer | A / D or Left / Right | Left stick or D-pad |
+| Fire | Space or Left Ctrl | X |
+| Confirm / start | Enter | Start |
+| Pause | Esc or P | Start |
+| Mute | M | — |
+| Fullscreen | F11 | — |
 
-## About %ProjectName%
+Gamepad bindings are defined in `src/RacingStreet/RacingGame.cs`.
 
-A brief description of the project, what it does, and who it's for. This should
-be a concise summary that gives readers a clear understanding of the project's
-purpose and value proposition.
+## Stage data
 
-### Features
+Stage layouts live in `src/RacingStreet/Data/providence-stages.json`. To regenerate them from current OpenStreetMap data:
 
-* Feature — What it does and why it matters.
-* Feature — What it does and why it matters.
-* Feature — What it does and why it matters.
+```powershell
+dotnet run --project src/tools/OsmStageTool
+```
 
-<!-- =============================================================== [ABOUT] -->
+The tool downloads major roads for central Providence from the Overpass API, routes through landmark waypoints with Dijkstra's algorithm, and writes the stage polylines with street names, road classes and bridge flags. It caches the download in your temp folder and tries several Overpass servers; public servers are sometimes busy, so a run may need a retry.
 
-<!-- [HOW IT WORKS] ============================================================
-* How it works
-  A high-level overview of how the project works.
-============================================================================= -->
+### Known limitations
 
-## How it works
+- **Elevation is synthetic.** OpenStreetMap has no elevation data, so hills are generated.
+- **One-way rules are ignored** when routing stages.
+- **Interstate Dash** currently runs mostly on city streets, with only its final stretch on the Iway, not on I-95.
+- If the data file is missing, the game falls back to a built-in track and says so on the title screen.
 
-A blurb describing how the project works at a high level.
+## License and credits
 
-<!-- ========================================================= [HOW IT WORKS] -->
+Copyright © 2026 Shovelchick Games. Distributed under the [Apache 2.0 License](LICENSE).
 
-<!-- [GETTING STARTED] =========================================================
-* Before you begin
-  Any prerequisites, assumptions, or other information a user should know before
-  getting started.
-* Prerequisites/Requirements
-  List of software, hardware, or other requirements.
+> Map data © OpenStreetMap contributors, [ODbL 1.0](https://www.openstreetmap.org/copyright).
 
-  If this section is only comprised of prerequisites, it can be merged with the
-  About section.
-============================================================================ -->
-
-## Getting started
-
-A quick overview of how to get started with the project.
-
-### Before you begin
-
-Any assumptions, or other information a user should know before
-
-### Requirements
-
-| Requirement | Minimum version | Notes |
-|-------------|-----------------|-------|
-| Requirement |                 |       |
-| Requirement |                 |       |
-| Requirement |                 |       |
-
-<!-- [INSTALLING] =========================================================
-* Installing
-  Step-by-step instructions for installing the project on supported platforms.
-
-  This section may contain the Prerequisites.
-
-  In general, this should be a quick overview of the installation process,
-  with a link to docs/man/README.md.
-============================================================================ -->
-
-## Installing
-
-Quick summary of installation instructions, or link to the Installing documentation.
-
-<!-- ========================================================== [INSTALLING] -->
-
-<!-- [USAGE] ===================================================================
-* Usage
-  Step-by-step instructions for using the project on supported platforms.
-  Remove OS sections that are not supported.
-
-  In general, this should be a quick overview of the usage process,
-  with a link to docs/man/README.md.
-============================================================================ -->
-
-<!-- [SETUP] ===================================================================
-* Setup
-  Step-by-step instructions for setting up the project on supported platforms.
-  Remove OS sections that are not supported.
-
-  In general, this should be a quick overview of the setup process,
-  with a link to docs/man/README.md.
-============================================================================ -->
-
-<!-- =============================================================== [SETUP] -->
-
-## Usage
-
-Step-by-step instructions for using the project on supported platforms.
-
-<!-- =============================================================== [USAGE] -->
-
-<!-- [DOCUMENTATION] ===========================================================
-* Documentation
-  A quick overview of the documentation.
-============================================================================ -->
-
-## Documentation
-
-Documentation is available.
-
-<!-- ======================================================= [DOCUMENTATION] -->
-
-<!-- [ACKNOWLEDGEMENTS] ========================================================
-* Acknowledgements
-  List of acknowledgements, or remove this section if there are none.
-============================================================================ -->
-
-## Acknowledgements
-
-None.
-
-<!-- ==================================================== [ACKNOWLEDGEMENTS] -->
-
-<!-- [RELATED PROJECTS] ========================================================
-* Related projects
-  List of related projects, or remove this section if there are none.
-============================================================================ -->
-
-## Built with
-
-* [Technology or framework](URL)  - Role it plays in the project.
-* [Technology or framework](URL)  - Role it plays in the project.
-* [Technology or framework](URL)  - Role it plays in the project.
-
-## Related projects
-
-None.
-
-<!-- ==================================================== [RELATED PROJECTS] -->
-
-<!-- [LICENSE] =================================================================
-* License
-  The license under which the project is distributed.
-============================================================================ -->
-
-## License
-
-Copyright &copy; 2026 [%Owner%](https://github.com/%Owner%)  
-Distributed under the [Apache 2.0 License](LICENSE)  
-
-<!-- ============================================================= [LICENSE] -->
-
-***
-
-<!-- [HORIZONTAL MENU] =========================================================
-* Horizontal menu (bottom)
-  Contains components that aren't in/don't belong in the table of contents.
----------------------------------------------------------------------------- -->
-
-<h6 align="center">
-
-  [FAQ](docs/FAQ.md)&nbsp;&bull;&nbsp;[DEVELOPMENT](docs/DEVELOPMENT.md)&nbsp;&bull;&nbsp;[API](docs/api/README.md)&nbsp;&bull;&nbsp;[SUPPORT](docs/SUPPORT.md)&nbsp;&bull;&nbsp;[NOTICES](docs/NOTICES.md)
-
-</h6>
-
-<!-- ===================================================== [HORIZONTAL MENU] -->
+The stage data derived from OpenStreetMap remains subject to the ODbL and must keep this attribution. See [docs/NOTICES.md](docs/NOTICES.md) for details.
