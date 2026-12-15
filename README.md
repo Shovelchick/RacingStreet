@@ -2,7 +2,7 @@
 
 Racing Street is an original arcade racing game set in Providence, Rhode Island. Race against the clock through pseudo-3D streets, hit checkpoints to earn more time, and shoot your way past hostile traffic and road hazards.
 
-**Version 0.0.1** — an early prototype. It builds and starts, but it has not been play-tested yet, so expect rough edges.
+**Version 0.0.2** — an early prototype. It builds and starts, but it has not been play-tested yet, so expect rough edges.
 
 ## Features
 
@@ -14,7 +14,7 @@ Racing Street is an original arcade racing game set in Providence, Rhode Island.
   - College Hill Climb
   - Federal Hill Run
   - Interstate Dash
-- **Procedural art and audio.** All graphics and sound are generated in code; the game ships no image or audio assets.
+- **F10 switches graphics** between Procedural (default) and Fancy. Fancy uses bundled AI-generated photographic artwork for the skyline, pavement, vehicles and scenery. Both modes share the simulation, HUD and synthesized audio.
 
 Out Run and Road Blasters are mechanical inspiration only. Racing Street uses none of their art, audio, code or names.
 
@@ -49,6 +49,7 @@ The game uses MonoGame 3.8 (DesktopGL), restored through NuGet.
 | Confirm / start | Enter | Start |
 | Pause | Esc or P | Start |
 | Mute | M | — |
+| Toggle Fancy / Procedural | F10 | — |
 | Fullscreen | F11 | — |
 
 Gamepad bindings are defined in `src/RacingStreet/RacingGame.cs`.
