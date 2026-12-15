@@ -16,6 +16,8 @@ public sealed class RacingGame : Game
     private static readonly Color Gold = new(255, 214, 80);
 
     private readonly GraphicsDeviceManager _gdm;
+    private FancyScene? _art;
+    private bool _fancy;
     private Canvas _canvas = null!;
     private readonly SceneRenderer _scene = new();
     private Sfx _sfx = null!;
@@ -43,7 +45,7 @@ public sealed class RacingGame : Game
         };
         IsMouseVisible = false;
         Window.AllowUserResizing = true;
-        Window.Title = "Racing Street - Providence, RI V0.0.1";
+        Window.Title = "Racing Street - Providence, RI V0.0.2";
     }
 
     protected override void LoadContent()
@@ -68,7 +70,11 @@ public sealed class RacingGame : Game
         StartDemo();
     }
 
-    protected override void UnloadContent() => _sfx.Dispose();
+    protected override void UnloadContent()
+    {
+        _art?.Dispose();
+        _sfx.Dispose();
+    }
 
     private Session NewSession(Track track, int score, float time, bool demo)
     {
@@ -94,6 +100,13 @@ public sealed class RacingGame : Game
         var kb = Keyboard.GetState();
         var pad = GamePad.GetState(PlayerIndex.One);
         bool Pressed(Keys k) => kb.IsKeyDown(k) && !_prevKb.IsKeyDown(k);
+
+        if (Pressed(Keys.F10))
+        {
+            _art ??= new FancyScene(GraphicsDevice);
+            _fancy = !_fancy;
+            Window.Title = "Racing Street - Providence, RI V0.0.2 - " + (_fancy ? "Fancy" : "Procedural");
+        }
 
         float steer = 0f;
         if (kb.IsKeyDown(Keys.Left) || kb.IsKeyDown(Keys.A)) steer -= 1f;
@@ -183,7 +196,7 @@ public sealed class RacingGame : Game
     {
         GraphicsDevice.Clear(Color.Black);
         _canvas.Begin();
-        _scene.Draw(_canvas, _session);
+        _scene.Draw(_canvas, _session, _fancy ? _art : null);
 
         switch (_state)
         {
@@ -235,14 +248,14 @@ public sealed class RacingGame : Game
         if (((int)(_clock * 2f) & 1) == 0)
             c.TextCentered("PRESS ENTER TO START", Cfg.W / 2f, 470, 4, Color.White);
 
-        c.TextCentered("UP/W GAS   DOWN/S BRAKE   LEFT-RIGHT STEER   SPACE FIRE   M MUTE   F11 FULLSCREEN", Cfg.W / 2f, 560, 1.8f, new Color(220, 220, 230));
+        c.TextCentered("UP/W GAS   DOWN/S BRAKE   LEFT-RIGHT STEER   SPACE FIRE   M MUTE   F10 GRAPHICS   F11 FULLSCREEN", Cfg.W / 2f, 560, 1.8f, new Color(220, 220, 230));
         c.TextCentered("SHOOT HOSTILES, HIT CHECKPOINTS BEFORE TIME RUNS OUT", Cfg.W / 2f, 590, 1.8f, new Color(220, 220, 230));
 
         if (_usingFallback)
             c.TextCentered("NO OSM DATA FOUND - RUN TOOLS/OSMSTAGETOOL FOR REAL PROVIDENCE STREETS", Cfg.W / 2f, 630, 1.8f, new Color(255, 120, 100));
 
         c.TextCentered(Cfg.Attribution, Cfg.W / 2f, Cfg.H - 28, 1.8f, new Color(255, 255, 255, 220));
-        c.Text("V0.0.1", 12, Cfg.H - 28, 1.8f, new Color(255, 255, 255, 220));
+        c.Text("V0.0.2", 12, Cfg.H - 28, 1.8f, new Color(255, 255, 255, 220));
     }
 
     private static string Truncate(string s, int max) => s.Length <= max ? s : s[..(max - 1)] + ".";

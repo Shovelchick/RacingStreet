@@ -45,12 +45,15 @@ public sealed class SceneRenderer
 
     private Color Fog(Color c, float f) => Color.Lerp(c, _pal.SkyBottom, f);
 
-    public void Draw(Canvas c, Session s)
+    private FancyScene? _art;
+
+    public void Draw(Canvas c, Session s, FancyScene? art = null)
     {
         var track = s.Track;
         _pal = track.Palette;
         _segs = track.Segments;
-        EnsureSkyline(track);
+        _art = art;
+        if (art == null) EnsureSkyline(track);
 
         _camPos = s.Position;
         int baseIdx = (int)(s.Position / Cfg.SegLen);
@@ -65,7 +68,8 @@ public sealed class SceneRenderer
             _shakeY = MathF.Cos(_time * 110f) * 8f * s.ShakeTimer;
         }
 
-        DrawSky(c);
+        if (art == null) DrawSky(c);
+        else art.Begin(_scroll);
 
         // Project every segment boundary once, near to far.
         float x = 0f, dx = -(Seg(baseIdx).Curve * (frac / Cfg.SegLen));
@@ -97,7 +101,7 @@ public sealed class SceneRenderer
         _items.Sort((a, b) => b.Z.CompareTo(a.Z));
 
         // Ground below the horizon starts as the haze colour; segments paint over it.
-        c.Rect(0, Cfg.Horizon + _shakeY, Cfg.W, Cfg.H, _pal.SkyBottom);
+        if (art == null) c.Rect(0, Cfg.Horizon + _shakeY, Cfg.W, Cfg.H, _pal.SkyBottom);
 
         int p = 0;
         for (int k = N - 1; k >= 0; k--)
@@ -122,6 +126,7 @@ public sealed class SceneRenderer
 
         DrawParticles(c, s);
         DrawPlayer(c, s);
+        art?.Flush();
     }
 
     private bool Visible(float z, float maxZ) => z - _camPos > 450f && z < maxZ;
@@ -213,6 +218,11 @@ public sealed class SceneRenderer
         if (yF >= yN) return; // hidden behind a crest
 
         float xN = _sx[k], xF = _sx[k + 1], wN = _hw[k], wF = _hw[k + 1];
+        if (_art != null)
+        {
+            _art.Road(seg.Index, xF, yF, wF, xN, yN, wN);
+            return;
+        }
         bool alt = ((seg.Index / 3) & 1) == 0;
 
         Color ground = seg.Bridge ? (alt ? Water : WaterB) : (alt ? _pal.GroundA : _pal.GroundB);
@@ -247,6 +257,12 @@ public sealed class SceneRenderer
         float y = _sy[k];
         float w = p.Width * px, h = p.Height * py;
         if (w < 1.5f || y < Cfg.Horizon - 40f) return;
+
+        if (_art != null)
+        {
+            _art.Scenery(p, x, y, w, h, fog);
+            return;
+        }
 
         switch (p.Kind)
         {
@@ -367,14 +383,18 @@ public sealed class SceneRenderer
             {
                 var car = s.Traffic[it.Index];
                 Place(car.Z, car.Offset, out float x, out float y, out float px, out _);
-                CarSprite.DrawRear(c, x, y, Cfg.CarWidth * px, car.Body, false, 0f, false, -1f, _pal.SkyBottom, fog);
+                if (_art != null) _art.Car(it.Index % 2 == 0 ? 1 : 3, x, y, Cfg.CarWidth * px, fog);
+                else CarSprite.DrawRear(c, x, y, Cfg.CarWidth * px, car.Body, false, 0f, false, -1f, _pal.SkyBottom, fog);
                 break;
             }
             case 1:
             {
                 var e = s.Enemies[it.Index];
                 Place(e.Z, e.Offset, out float x, out float y, out float px, out float py);
-                DrawEnemy(c, e, x, y, px, py, fog);
+                if (_art == null) DrawEnemy(c, e, x, y, px, py, fog);
+                else if (e.Kind == EnemyKind.Interceptor) _art.Car(2, x, y, Cfg.CarWidth * px, fog);
+                else if (e.Kind == EnemyKind.Mine) _art.Object(6, x, y, 240 * px, fog);
+                else _art.Object(7, x, y, 350 * px, fog);
                 break;
             }
             default:
@@ -382,7 +402,8 @@ public sealed class SceneRenderer
                 var b = s.Bullets[it.Index];
                 Place(b.Z, b.X, out float x, out float y, out float px, out float py);
                 float by = y - 260f * py;
-                if (b.Friendly)
+                if (_art != null) _art.Object(8, x, by, Math.Max(5, 120 * px), fog);
+                else if (b.Friendly)
                 {
                     c.Rect(x - 35f * px, by - 260f * py, 70f * px, 260f * py, new Color(255, 245, 160));
                     c.Rect(x - 70f * px, by - 260f * py, 140f * px, 260f * py, new Color(255, 200, 60, 70));
@@ -436,6 +457,11 @@ public sealed class SceneRenderer
             Place(p.Z, p.X, out float x, out float y, out float px, out float py);
             float size = Math.Max(2f, p.Size * px);
             float a = Math.Clamp(p.Life / p.MaxLife, 0f, 1f);
+            if (_art != null)
+            {
+                _art.Object(8, x, y - p.Y * py, size * 2, 1 - a);
+                continue;
+            }
             var col = new Color(p.Color.R, p.Color.G, p.Color.B, (int)(255 * a));
             c.Rect(x - size * 0.5f, y - p.Y * py - size * 0.5f, size, size, col);
         }
@@ -447,6 +473,11 @@ public sealed class SceneRenderer
         float scale = Cfg.CameraDepth / Cfg.PlayerZ;
         float px = scale * Cfg.W * 0.5f, py = scale * Cfg.H * 0.5f;
         float groundY = Cfg.Horizon + Cfg.CameraHeight * py + _shakeY;
+        if (_art != null)
+        {
+            _art.Car(0, Cfg.W * 0.5f + _shakeX, groundY, Cfg.CarWidth * px, 0, s.Steer);
+            return;
+        }
         float bounce = s.Speed > 100f ? MathF.Sin(_time * 38f) * 1.4f * s.SpeedPercent : 0f;
         CarSprite.DrawRear(c, Cfg.W * 0.5f + _shakeX, groundY + bounce, Cfg.CarWidth * px,
             new Color(230, 38, 52), s.Braking, s.Steer, true, -1f, _pal.SkyBottom, 0f);
